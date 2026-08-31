@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Sockets and temporary state
+*.sock
+*.lock
+*.tmp
+
+# User local config
+config.json
+
+# Audio and media files
+*.mp3
+*.m4a
+*.opus
+*.flac
+*.wav
+
+# OS files
+.DS_Store
+Thumbs.db

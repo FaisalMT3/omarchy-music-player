@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "local.music",
+  "name": "Local Music",
+  "version": "1.0.0",
+  "author": "heaven",
+  "license": "MIT",
+  "description": "Local offline music player with infinite loop, shuffle, and smooth sliding marquee.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "activation": "on-demand",
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Local Music",
+    "description": "Top bar music player controls with loop status and track info.",
+    "category": "Media",
+    "aliases": ["music", "player", "audio", "mp3", "localmusic"],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
