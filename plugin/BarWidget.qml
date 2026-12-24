@@ -58,16 +58,51 @@ BarWidget {
         font.pixelSize: Style.font.body
         anchors.verticalCenter: parent.verticalCenter
       }
-      Text {
+      Item {  // the name; one too long to fit rests at its start, then slides round to it again
+        id: name
+        readonly property string text: root.s.title || "Music"
+        readonly property bool rtl: /^[^A-Za-z]*[\u0590-\u08ff]/.test(text)  // starts at its right end, so slides the other way
+        readonly property bool tooLong: first.implicitWidth > Style.space(150)
+        readonly property bool slides: tooLong && !root.vertical && !Style.reduceMotion
+        readonly property real lap: first.implicitWidth + Style.space(32)
+        property real moved: 0  // part of a lap
         visible: !root.vertical
-        width: Math.min(implicitWidth, Style.space(150))
-        elide: Text.ElideRight
-        textFormat: Text.PlainText
-        text: root.s.title || "Music"
-        color: root.ink
-        font.family: root.bar ? root.bar.fontFamily : Style.font.family
-        font.pixelSize: Style.font.body
+        width: tooLong ? Style.space(150) : first.implicitWidth
+        height: first.implicitHeight
+        clip: tooLong
         anchors.verticalCenter: parent.verticalCenter
+        onLapChanged: Qt.callLater(slide.start_over)
+        onTextChanged: Qt.callLater(slide.start_over)
+
+        SequentialAnimation {
+          id: slide
+          function start_over() { name.moved = 0; if (name.slides) restart() }
+          running: name.slides
+          paused: running && !root.s.is_playing
+          loops: Animation.Infinite
+          PauseAnimation { duration: 2500 }
+          NumberAnimation { target: name; property: "moved"; from: 0; to: 1; duration: name.lap * 33 }
+        }
+
+        Text {
+          id: first
+          textFormat: Text.PlainText
+          text: name.text
+          color: root.ink
+          font.family: root.bar ? root.bar.fontFamily : Style.font.family
+          font.pixelSize: Style.font.body
+          width: name.tooLong && !name.slides ? name.width : implicitWidth
+          elide: Text.ElideRight
+          x: !name.slides ? 0 : name.rtl ? name.width - implicitWidth + name.moved * name.lap : -name.moved * name.lap
+        }
+        Text {  // the next lap, already on its way in
+          visible: name.slides
+          x: first.x + (name.rtl ? -name.lap : name.lap)
+          textFormat: Text.PlainText
+          text: first.text
+          color: first.color
+          font: first.font
+        }
       }
     }
   }
