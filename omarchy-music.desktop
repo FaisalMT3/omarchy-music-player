@@ -1,30 +1,21 @@
 [Desktop Entry]
-Name=Local Music Player
-Comment=Offline music player with infinite loop and Logitech media key integration
-Exec=/home/heaven/.local/bin/omarchy-music toggle
-Icon=audio-player
-Terminal=false
 Type=Application
+Name=Music
+Comment=Songs, playlists and YouTube downloads
+Exec=omarchy shell shell toggle local.music "{}"
+Icon=audio-player
 Categories=AudioVideo;Audio;Player;
-Keywords=music;audio;player;loop;songs;omarchy;
-Actions=PlayPause;Next;Prev;SelectFolder;Stop;
+Keywords=music;songs;playlist;youtube;download;
+Actions=PlayPause;Next;Prev;
 
 [Desktop Action PlayPause]
-Name=Play / Pause
-Exec=/home/heaven/.local/bin/omarchy-music toggle
+Name=Play or pause
+Exec=omarchy-music-ipc toggle
 
 [Desktop Action Next]
-Name=Next Track
-Exec=/home/heaven/.local/bin/omarchy-music next
+Name=Next song
+Exec=omarchy-music-ipc next
 
 [Desktop Action Prev]
-Name=Previous Track
-Exec=/home/heaven/.local/bin/omarchy-music prev
-
-[Desktop Action SelectFolder]
-Name=Select Music Folder
-Exec=/home/heaven/.local/bin/omarchy-music choose-folder
-
-[Desktop Action Stop]
-Name=Stop
-Exec=/home/heaven/.local/bin/omarchy-music stop
+Name=Previous song
+Exec=omarchy-music-ipc prev

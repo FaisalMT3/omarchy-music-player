@@ -1,0 +1,9 @@
+[Unit]
+Description=Omarchy music engine
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/bin/omarchy-music daemon
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
