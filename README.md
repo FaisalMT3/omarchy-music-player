@@ -36,7 +36,7 @@ o.window({ class = "^org.quickshell$", title = "^Music$" }, { float = true, cent
 | Drag a song onto "drop for new playlist" | Start a playlist |
 | Drag a song or playlist onto the bin | Remove it |
 | Double-click a playlist | Rename it |
-| Drop a YouTube link or audio files on the window | Add them |
+| Drag a YouTube link or audio files onto the bar label, then into the window | Add them |
 
 A song dropped on the bin from a playlist only leaves that playlist. From All songs, its file goes to the system trash, and opening the bin lets you put it back.
 
@@ -45,6 +45,8 @@ A YouTube playlist stays linked: it is checked once a day and new songs are adde
 Keys: type to search, Enter plays, Space pauses, Delete removes, Alt+Up/Down reorders, Ctrl+Z undoes, Ctrl+V adds a copied link, Esc closes.
 
 On the bar label, click opens the window, right click pauses, middle click skips and scrolling changes the volume.
+
+The window closes when another window gets the focus. That is why links go through the bar label: it opens the window under your drag. Letting go on the label itself adds to All songs.
 
 ## Commands
 

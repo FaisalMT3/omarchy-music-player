@@ -3,6 +3,7 @@ import qs.Commons
 import qs.Ui
 
 // The song playing. Click opens the window, right click pauses, middle click skips, scroll changes the volume.
+// Dragging a link or a file onto it opens the window under the drag; dropping it here adds it to All songs.
 BarWidget {
   id: root
   moduleName: "local.music"
@@ -13,6 +14,19 @@ BarWidget {
   readonly property color ink: bar ? bar.barForeground : Color.foreground
 
   Engine { id: engine; statusOnly: true }
+
+  DropArea {
+    anchors.fill: parent
+    onEntered: function(e) {
+      e.accepted = e.hasUrls || e.hasText
+      if (e.accepted && root.bar && root.bar.shell) root.bar.shell.summon("local.music", '{"drag":true}')
+    }
+    onDropped: function(e) {
+      e.accept(Qt.CopyAction)
+      engine.send("drop", { urls: (e.hasUrls ? e.urls.map(String) : String(e.text).split(/\s+/)).filter(function(u) { return u.length > 0 }).slice(0, 200) })
+      if (root.bar && root.bar.shell) root.bar.shell.summon("local.music", "{}")  // no drop to wait for any more
+    }
+  }
 
   WidgetButton {
     id: button
