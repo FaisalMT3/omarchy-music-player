@@ -448,7 +448,7 @@ class Music:
         self.undo_stack = []  # older steps name the old playlist
         self.save()
         await self.changed()
-        return {"created": name}
+        return {"renamed": name}
 
     async def do_bin(self, files, playlist=""):
         """Thrown from a playlist a song only leaves it; thrown from All songs the file goes to the trash."""

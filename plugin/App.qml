@@ -86,7 +86,13 @@ Item {
   }
 
   // ---- shell contract ----
-  function open(payloadJson) { closingFromHost = false; opened = true; now = Date.now() }
+  function open(payloadJson) {
+    closingFromHost = false
+    held = String(payloadJson).indexOf('"drag"') >= 0
+    entered = false
+    opened = true
+    now = Date.now()
+  }
   function close() { closingFromHost = true; opened = false; closingFromHost = false }
   function requestClose() {
     if (shell && typeof shell.hide === "function") shell.hide("local.music")
@@ -104,18 +110,25 @@ Item {
       } else if (m.type === "jobs") root.jobs = m.jobs
       else if (m.type === "phone") root.phone = m.text
       else if (m.type === "note") root.say(m.text)
-      else if (m.type === "result" && m.created) {
-        root.show(m.created)
-        root.renaming = root.askName ? m.created : ""
-        root.askName = false
-      }
+      else if (m.type === "result" && m.created) root.renaming = m.created  // stay in the open list: more songs may follow
+      else if (m.type === "result" && m.renamed && root.renamedOpen) root.show(m.renamed)
     }
   }
-  property bool askName: false
+  property bool renamedOpen: false  // the list being renamed is the one on screen
 
   Timer { id: noteTimer; interval: 5000; onTriggered: root.note = "" }
   Timer { interval: 500; repeat: true; running: root.opened && !!root.s.is_playing; onTriggered: root.now = Date.now() }
   Timer { interval: 15000; repeat: true; running: root.opened; onTriggered: engine.send("phone") }
+
+  // Closes once another window has the focus. The focus follows the mouse here, so the pointer gets time to
+  // travel from the bar, and a window opened under a drag waits for the drop.
+  property bool held: false
+  property bool entered: false
+  Timer {
+    interval: root.held ? 20000 : root.entered ? 400 : 2000
+    running: root.opened && !stage.Window.active && !root.drag
+    onTriggered: root.requestClose()
+  }
 
   // ---- dragging ----
   function within(item, x, y) {
@@ -153,12 +166,10 @@ Item {
       if (d.kind === "playlist") engine.send("bin_playlist", { playlist: d.key })
       else throwRow(d.kind + ":" + d.key)
     } else if (d.kind === "outside") {
-      askName = t.kind === "new"
       engine.send("drop", { urls: urls, playlist: name, index: index, new: t.kind === "new" })
     } else if (d.kind === "bin") {
       engine.send("restore", { id: d.key, playlist: name, index: index })
     } else if (t.kind === "new") {
-      askName = true
       engine.send("new_playlist", { files: [d.key] })
     } else {
       var p = lib.playlists.find(function(p) { return p.name === name })
@@ -259,6 +270,7 @@ Item {
       id: stage
       anchors.fill: parent
       focus: true
+      HoverHandler { onHoveredChanged: if (hovered) { root.entered = true; root.held = false } }
 
       onEntered: function(e) {
         e.accepted = e.hasUrls || e.hasText
@@ -272,6 +284,7 @@ Item {
         var urls = e.hasUrls ? e.urls.map(String) : String(e.text).split(/\s+/)
         e.accept(Qt.CopyAction)
         root.moveDrag(e.x, e.y)
+        root.held = root.entered = false
         root.endDrag(true, urls.filter(function(u) { return u.length > 0 }).slice(0, 200))
       }
 
@@ -377,7 +390,10 @@ Item {
                     onEditingFinished: {
                       if (root.renaming !== nameRow.modelData) return
                       root.renaming = ""
-                      if (text.trim() && text !== nameRow.modelData) engine.send("rename", { playlist: nameRow.modelData, name: text })
+                      if (text.trim() && text !== nameRow.modelData) {
+                        root.renamedOpen = root.view === nameRow.modelData
+                        engine.send("rename", { playlist: nameRow.modelData, name: text })
+                      }
                       stage.forceActiveFocus()
                     }
                   }

@@ -117,7 +117,7 @@ with tempfile.TemporaryDirectory(dir=Path.home() / ".cache", prefix="om-") as d:
 
         do("bin_playlist", playlist="Mix"); assert "Mix" not in lists()
         do("undo"); assert lists()["Mix"] == names("Three", "Four", "One", "Two")
-        assert do("rename", playlist="Mix", name="a/b")["created"] == "a b"
+        assert do("rename", playlist="Mix", name="a/b")["renamed"] == "a b"
         do("drop", urls=[(d / "other/Extra <b>.mp3").as_uri()], playlist="a b", index=0)
         assert lists()["a b"][0] == "Extra <b>.mp3" and (d / "other/Extra <b>.mp3").exists()
         made = do("drop", urls=[(d / "other/Extra <b>.mp3").as_uri()], new=True)["created"]
