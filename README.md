@@ -44,7 +44,7 @@ A YouTube playlist stays linked: it is checked once a day and new songs are adde
 
 Keys: type to search, Enter plays, Space pauses, Delete removes, Alt+Up/Down reorders, Ctrl+Z undoes, Ctrl+V adds a copied link, Esc closes.
 
-On the bar label, click opens the window, right click pauses, middle click skips and scrolling changes the volume.
+A name too long for the bar label slides round while the song plays. On the label, click opens the window, right click pauses, middle click skips and scrolling changes the volume.
 
 The window closes when another window gets the focus. That is why links go through the bar label: it opens the window under your drag. Letting go on the label itself adds to All songs.
 
