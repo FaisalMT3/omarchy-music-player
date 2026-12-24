@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# Ultra-fast 1ms socket IPC client for Omarchy Music Player
-ACTION="${1:-status}"
-ARG="${2:-}"
-
-if [ -n "$ARG" ]; then
-  PAYLOAD="{\"action\":\"$ACTION\",\"volume\":$ARG,\"index\":$ARG,\"folder\":\"$ARG\"}"
-else
-  PAYLOAD="{\"action\":\"$ACTION\"}"
-fi
-
-# Send directly to Unix domain socket
-if [ -S "/tmp/omarchy_music.sock" ]; then
-  exec socat - UNIX-CONNECT:/tmp/omarchy_music.sock <<< "$PAYLOAD"
-else
-  # Fallback to python starter if daemon not yet spawned
-  exec /home/heaven/.local/bin/omarchy-music "$ACTION" "$ARG"
-fi
+# One action to the music engine with no Python start-up, for the media keys: omarchy-music-ipc toggle
+sock="${XDG_RUNTIME_DIR:-/run/user/$UID}/omarchy-music.sock"
+printf '{"action":"%s"}\n' "${1:-status}" | socat - "UNIX-CONNECT:$sock" 2>/dev/null || exec omarchy-music "${1:-status}"
