@@ -12,6 +12,7 @@ assert T("Abba- Gimme Gimme Gimme (A Man After Midnight) (lyrics)", "x") == ("Gi
 assert T('Warframe | On-lyne - "Running Late" (Official Music Visualizer)', "PlayWarframe") == ("Running Late", "Warframe | On-lyne")
 assert T("Notion", "The Rare Occasions - Topic") == ("Notion", "The Rare Occasions")
 assert T("Sway", "Zak Azoury, Zak Azoury") == ("Sway", "Zak Azoury")
+assert T("a\n/etc/x.mp3\r\u2028b", "c\x85d") == ("a /etc/x.mp3 b", "c d")  # a title may not add playlist lines
 assert T("Anti-Hero", "Taylor Swift") == ("Anti-Hero", "Taylor Swift")
 assert m.youtube_link("https://youtu.be/3vEiqil5d3Q?si=x") == ("video", "3vEiqil5d3Q")
 assert m.youtube_link("https://www.youtube.com/watch?v=3vEiqil5d3Q&list=PL16lUbEdD8S8HX") == ("video", "3vEiqil5d3Q")

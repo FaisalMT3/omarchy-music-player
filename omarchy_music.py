@@ -51,7 +51,8 @@ NOISE = re.compile(r"\s*[(\[][^)\]]*\b(lyrics?|official|audio|video|visuali[sz]e
 
 def clean_title(raw, channel=""):
     """'Arctic Monkeys - 505 (Lyrics)', 'Escape Lyrics' -> ('505', 'Arctic Monkeys')"""
-    artist = re.sub(r"\s*-\s*Topic$", "", channel or "").strip()
+    raw, channel = (" ".join((x or "").split()) for x in (raw, channel))  # one line: both end up in .m3u8 files
+    artist = re.sub(r"\s*-\s*Topic$", "", channel)
     artist = ", ".join(dict.fromkeys(a.strip() for a in artist.split(",")))  # YouTube often lists one twice
     title = NOISE.sub("", raw).strip()
     title = re.sub(r"\s+lyrics$", "", title, flags=re.I)
@@ -273,7 +274,7 @@ class Music:
             self.dir.mkdir(parents=True, exist_ok=True)
             found, lists = {}, {}
             for e in os.scandir(self.dir):
-                if e.name.startswith(".") or ".sync-conflict-" in e.name or not e.is_file():
+                if e.name.startswith(".") or ".sync-conflict-" in e.name or len(e.name.splitlines()) > 1 or not e.is_file():
                     continue
                 ext = os.path.splitext(e.name)[1].lower()
                 if ext in AUDIO:
@@ -558,12 +559,13 @@ class Music:
     def import_file(self, src):
         if src.parent == self.dir:
             return src.name
-        dest = self.dir / src.name
+        name = Path(" ".join(src.name.splitlines()))  # playlists hold one name per line
+        dest = self.dir / name
         n = 2
         while dest.exists():
             if dest.stat().st_size == src.stat().st_size:
                 return dest.name
-            dest, n = self.dir / f"{src.stem} {n}{src.suffix}", n + 1
+            dest, n = self.dir / f"{name.stem} {n}{name.suffix}", n + 1
         (CACHE / "incoming").mkdir(parents=True, exist_ok=True)
         tmp = CACHE / "incoming" / dest.name
         shutil.copy2(src, tmp)
